@@ -81,6 +81,7 @@ static struct {
     bool i2s_on, clock_on;     // the I2S slave running; the codec's clocks running
     uint32_t i2s_rate, frames, frame_frac;
     int starts, stops, resets, reboots;
+    bool uf2_refused;
     bool lost, streaming, intr;
     uint8_t input;
     bool loopback;
@@ -168,7 +169,12 @@ uint32_t whal_tx_active(void) { return fb.tx_active; }
 void whal_set_input(uint8_t input) { fb.input = input; }
 void whal_set_loopback(bool on) { fb.loopback = on; }
 void whal_leds(bool link, bool data) { fb.led_link = link; fb.led_data = data; }
-void whal_reboot_uf2(void) { fb.reboots++; }
+// The fake board's reboot: refused when fb.uf2_refused (the time limit).
+bool whal_reboot_uf2(void) {
+    if (fb.uf2_refused) return false;
+    fb.reboots++;
+    return true;
+}
 
 // A fresh fake board with a codec that answers and runs its clocks.
 static void board(void) {
@@ -616,11 +622,18 @@ TEST(dev_register_access) {
     dev_setup();
     CHECK(wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, AIC1_HPL_GAIN << 8 | 0x05, 1 << 8));
     CHECK(aic.reg[1][AIC1_HPL_GAIN] == 0x05);
-    CHECK(wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, 100 << 8 | 0x42, 0));
-    CHECK(aic.reg[0][100] == 0x42);
+    CHECK(wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, AIC0_ADC_VOL_L << 8 | 0x10, 0));
+    CHECK(aic.reg[0][AIC0_ADC_VOL_L] == 0x10);
+    // only volumes and gains: not clocks, power, routing or the interface
+    uint8_t pll = aic.reg[0][AIC0_PLL_PR], route = aic.reg[1][AIC1_HPL_ROUTE];
+    CHECK(!wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, AIC0_PLL_PR << 8 | 0x00, 0) && aic.reg[0][AIC0_PLL_PR] == pll);
+    CHECK(!wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, AIC1_HPL_ROUTE << 8 | 0x04, 1 << 8) &&
+          aic.reg[1][AIC1_HPL_ROUTE] == route);
+    CHECK(!wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, 100 << 8 | 0x42, 0) && aic.reg[0][100] != 0x42);
+    CHECK(!wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, AIC1_HPL_GAIN << 8 | 0x05, 2 << 8));
     uint8_t b[4];
     CHECK(wb_dev_vendor_in(&d, WP_REQ_CODEC_READ, AIC1_HPL_GAIN, 1 << 8, b, sizeof b) == 1 && b[0] == 0x05);
-    CHECK(wb_dev_vendor_in(&d, WP_REQ_CODEC_READ, 100, 0, b, sizeof b) == 1 && b[0] == 0x42);
+    CHECK(wb_dev_vendor_in(&d, WP_REQ_CODEC_READ, AIC0_ADC_VOL_L, 0, b, sizeof b) == 1 && b[0] == 0x10);
     CHECK(wb_dev_vendor_in(&d, WP_REQ_CODEC_READ, 128, 0, b, sizeof b) == -1);
     CHECK(!wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, AIC_PAGE << 8 | 1, 0));
     CHECK(!wb_dev_vendor_out(&d, WP_REQ_CODEC_WRITE, 0x80 << 8, 0));
@@ -628,6 +641,9 @@ TEST(dev_register_access) {
     CHECK(!wb_dev_vendor_out(&d, 0x7F, 0, 0));
     CHECK(wb_dev_vendor_in(&d, WP_REQ_SET_RATE, 96, 0, b, sizeof b) == -1);   // an OUT request asked IN
     CHECK(wb_dev_vendor_out(&d, WP_REQ_REBOOT_UF2, 0, 0) && fb.reboots == 1);
+    // the board refuses the reboot after its time limit: the request stalls
+    fb.uf2_refused = true;
+    CHECK(!wb_dev_vendor_out(&d, WP_REQ_REBOOT_UF2, 0, 0) && fb.reboots == 1);
 }
 
 // GET_STATUS: the peaks and the codec's sticky flags since the last one,

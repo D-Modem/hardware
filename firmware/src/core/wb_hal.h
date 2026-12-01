@@ -48,5 +48,7 @@ void whal_set_input(uint8_t input);
 void whal_set_loopback(bool on);
 // The status LEDs.
 void whal_leds(bool link, bool data);
-// Into the UF2 loader (doesn't return on the board).
-void whal_reboot_uf2(void);
+// Into the UF2 loader (doesn't return on the board). Returns false, and does
+// nothing, when the board refuses it now (the time limit after start-up:
+// rp2040/usb_reset_guard.h); the request then stalls.
+bool whal_reboot_uf2(void);

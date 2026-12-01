@@ -30,9 +30,9 @@ enum {
     LP_REQ_HOOK_FLASH = 0x12,   // OUT: wValue = ms on hook (1..2000), then off hook again
     LP_REQ_SET_MONITOR = 0x13,  // OUT: wValue 1 = hear the line on hook (caller ID), 0 = not
     LP_REQ_DAA_READ = 0x20,     // IN: wValue = register (0..127); 1 byte
-    LP_REQ_DAA_WRITE = 0x21,    // OUT: wValue = register << 8 | value
+    LP_REQ_DAA_WRITE = 0x21,    // OUT: wValue = register << 8 | value; registers 5, 15, 16, 26, 30, 31, 38-41, 59
     LP_REQ_RESET = 0x30,        // OUT: the DAA reset and brought up again, on hook
-    LP_REQ_REBOOT_UF2 = 0x31,   // OUT: into the RP2040's UF2 loader
+    LP_REQ_REBOOT_UF2 = 0x31,   // OUT: into the RP2040's UF2 loader; only in the first 60 s after start-up
     LP_REQ_MS_OS_20 = 0x4D,     // IN, wIndex 7: the Microsoft OS 2.0 descriptor set (Windows)
 };
 

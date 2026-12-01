@@ -33,4 +33,4 @@ uint32_t stick_to_host(int16_t *s, uint32_t max) { return sstream_to_host(&g_str
 void stick_unmounted(void) { line_dev_vendor_out(&g_line, LP_REQ_SET_HOOK, 0); }
 
 // line_hal.h: into the UF2 loader, once this request's status stage has gone.
-void lhal_reboot_uf2(void) { usb_stick_reboot_uf2(); }
+bool lhal_reboot_uf2(void) { return usb_stick_reboot_uf2(); }

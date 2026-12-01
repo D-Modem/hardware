@@ -53,9 +53,11 @@ ninja -C firmware/build
 
 - **First time:** hold BOOTSEL and connect USB. Then copy the `.uf2` to the
   RPI-RP2 drive.
-- **After that:** run `picotool reboot -u -f`, then copy the file. The board
-  has the reset interface of Raspberry Pi, thus it is not necessary to push
-  a button.
+- **After that:** connect the board again (or push RESET), then in the next
+  60 seconds run `picotool reboot -u -f`, then copy the file. The board has
+  the reset interface of Raspberry Pi, thus it is not necessary to push
+  BOOTSEL. After 60 seconds, the board refuses the reboot into the loader
+  (refer to "Limits on the USB requests" in [PROTOCOL.md](PROTOCOL.md)).
 - **No 1200-baud reboot:** the "set 1200 baud to reboot" function is
   disabled, because 1200 baud is a real modem speed.
 

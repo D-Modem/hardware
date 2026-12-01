@@ -261,7 +261,7 @@ TEST(under_and_overruns) {
 static struct {
     uint32_t now;
     uint8_t reg[128];
-    bool hook, ring, intr, streaming, start_ok;
+    bool hook, ring, intr, streaming, start_ok, uf2_refused;
     int start_src, starts, reboots;
     uint8_t edges;
     bool led_oh, led_ri;
@@ -279,7 +279,12 @@ bool lhal_streaming(void) { return fb.streaming; }
 // The fake streams' counters: fixed values, to see them carried through.
 void lhal_counters(uint16_t *u, uint16_t *o, uint32_t *in, uint32_t *out) { *u = 2; *o = 3; *in = 400; *out = 300; }
 void lhal_leds(bool oh, bool ri) { fb.led_oh = oh; fb.led_ri = ri; }
-void lhal_reboot_uf2(void) { fb.reboots++; }
+// The fake board's reboot: refused when fb.uf2_refused (the time limit).
+bool lhal_reboot_uf2(void) {
+    if (fb.uf2_refused) return false;
+    fb.reboots++;
+    return true;
+}
 
 static line_dev_t d;
 
@@ -393,9 +398,20 @@ TEST(dev_monitor_and_register_access) {
     CHECK(line_dev_vendor_in(&d, LP_REQ_DAA_READ, 16, b, sizeof b) == 1 && b[0] == 0x42);
     CHECK(line_dev_vendor_in(&d, LP_REQ_DAA_READ, 200, b, sizeof b) == -1);
     CHECK(!line_dev_vendor_out(&d, LP_REQ_DAA_WRITE, 0x80 << 8));
+    // only the country and gain registers: not power, clocks or interrupts
+    CHECK(line_dev_vendor_out(&d, LP_REQ_DAA_WRITE, 26 << 8 | 0xC0) && fb.reg[26] == 0xC0);
+    CHECK(line_dev_vendor_out(&d, LP_REQ_DAA_WRITE, 59 << 8 | 0x01) && fb.reg[59] == 0x01);
+    uint8_t pll = fb.reg[SI_PLL_N], daa2 = fb.reg[SI_DAA2], mask = fb.reg[SI_INT_MASK];
+    CHECK(!line_dev_vendor_out(&d, LP_REQ_DAA_WRITE, SI_PLL_N << 8 | 0x55) && fb.reg[SI_PLL_N] == pll);
+    CHECK(!line_dev_vendor_out(&d, LP_REQ_DAA_WRITE, SI_DAA2 << 8 | 0x10) && fb.reg[SI_DAA2] == daa2);
+    CHECK(!line_dev_vendor_out(&d, LP_REQ_DAA_WRITE, SI_INT_MASK << 8 | 0xFF) && fb.reg[SI_INT_MASK] == mask);
+    CHECK(!line_dev_vendor_out(&d, LP_REQ_DAA_WRITE, 100 << 8 | 0x42));
     CHECK(line_dev_vendor_in(&d, 0x7F, 0, b, sizeof b) == -1);
     CHECK(!line_dev_vendor_out(&d, 0x7F, 0));
     CHECK(line_dev_vendor_out(&d, LP_REQ_REBOOT_UF2, 0) && fb.reboots == 1);
+    // the board refuses the reboot after its time limit: the request stalls
+    fb.uf2_refused = true;
+    CHECK(!line_dev_vendor_out(&d, LP_REQ_REBOOT_UF2, 0) && fb.reboots == 1);
     CHECK(line_dev_vendor_out(&d, LP_REQ_RESET, 0) && fb.starts == 2);
 }
 

@@ -8,6 +8,7 @@
 #include "tusb.h"
 #include "pico/unique_id.h"
 #include "pico/usb_reset.h"
+#include "usb_reset_guard.h"
 #include "board_config.h"
 #include "core.h"
 #include "link.h"
@@ -171,7 +172,7 @@ static usbd_class_driver_t s_drivers[2];
 // built-in ones (our control interface and Raspberry Pi's reset interface).
 const usbd_class_driver_t *usbd_app_driver_get_cb(uint8_t *count) {
     s_drivers[0] = ps_control_driver;
-    s_drivers[1] = usb_reset_interface_driver;
+    s_drivers[1] = usb_reset_guard_driver();   // (BOOTSEL: time limit, usb_reset_guard.h)
     *count = 2;
     return s_drivers;
 }

@@ -15,6 +15,7 @@
 #include "device/usbd_pvt.h"
 #include "pico/unique_id.h"
 #include "pico/usb_reset.h"
+#include "usb_reset_guard.h"
 #include "pico/bootrom.h"
 #include "pico/time.h"
 #include "board_config.h"
@@ -320,7 +321,7 @@ static usbd_class_driver_t s_drivers[2];
 // built-in ones (the line interface and Raspberry Pi's reset interface).
 const usbd_class_driver_t *usbd_app_driver_get_cb(uint8_t *count) {
     s_drivers[0] = stick_driver;
-    s_drivers[1] = usb_reset_interface_driver;
+    s_drivers[1] = usb_reset_guard_driver();   // (BOOTSEL: time limit, usb_reset_guard.h)
     *count = 2;
     return s_drivers;
 }
@@ -332,9 +333,11 @@ void tud_umount_cb(void) { stick_unmounted(); }
 // Milliseconds since boot (wraps; compared by difference).
 static uint32_t millis(void) { return to_ms_since_boot(get_absolute_time()); }
 
-void usb_stick_reboot_uf2(void) {
+bool usb_stick_reboot_uf2(void) {
+    if (!usb_uf2_allowed()) return false;
     uint32_t t = millis() + 50;
     s_reboot_at = t ? t : 1;
+    return true;
 }
 
 // See usb_stick.h. Full-speed device on the RP2040's only USB port.

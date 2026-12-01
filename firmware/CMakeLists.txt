@@ -61,6 +61,7 @@ if (PS_BOARD STREQUAL "line")
         src/line/daa.c
         src/line/line_stick.c
         src/stick/usb_stick.c
+        src/rp2040/usb_reset_guard.c
         src/core/daa_frame.c
         src/core/sstream.c
         src/core/line_dev.c
@@ -73,6 +74,7 @@ elseif (PS_BOARD STREQUAL "wb")
         src/wb/codec.c
         src/wb/wb_stick.c
         src/stick/usb_stick.c
+        src/rp2040/usb_reset_guard.c
         src/core/sstream.c
         src/core/wb_audio.c
         src/core/wb_codec.c
@@ -87,6 +89,7 @@ else ()
         src/rp2040/main.c
         src/rp2040/hal_rp2040.c
         src/rp2040/usb.c
+        src/rp2040/usb_reset_guard.c
         src/core/core.c
         src/core/autobaud.c
         src/core/link.c
@@ -95,8 +98,14 @@ else ()
 endif ()
 target_include_directories(pico_serial PRIVATE src src/core src/rp2040 src/stick src/line src/wb)
 target_compile_options(pico_serial PRIVATE -Wall -Wextra)
+# The old behaviour of the USB requests that change the device itself
+# (firmware/PROTOCOL.md "Limits on the USB requests"): OFF is the default.
+option(PS_UF2_REBOOT_ANYTIME "accept a reboot into the UF2 loader at all times, not only in the first minute" OFF)
+option(PS_RAW_REGISTER_WRITES "accept DAA_WRITE and CODEC_WRITE on all registers, not only the allow-list" OFF)
 target_compile_definitions(pico_serial PRIVATE
     PS_FW_MAJOR=${PS_FW_MAJOR} PS_FW_MINOR=${PS_FW_MINOR} PS_FW_PATCH=${PS_FW_PATCH}
+    $<$<BOOL:${PS_UF2_REBOOT_ANYTIME}>:PS_UF2_REBOOT_ANYTIME=1>
+    $<$<BOOL:${PS_RAW_REGISTER_WRITES}>:PS_RAW_REGISTER_WRITES=1>
     $<$<STREQUAL:${PS_BOARD},pico>:PS_BOARD_PICO>
     $<$<STREQUAL:${PS_BOARD},w>:PS_BOARD_W>
     $<$<STREQUAL:${PS_BOARD},line>:PS_BOARD_LINE>

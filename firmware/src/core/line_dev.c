@@ -114,6 +114,26 @@ int line_dev_vendor_in(line_dev_t *d, uint8_t req, uint16_t value, uint8_t *buf,
     }
 }
 
+// Whether DAA_WRITE may write the register reg: register 5 (the firmware
+// keeps OHE set), and the registers of the country settings and the gains
+// (Si3056 datasheet Table 15: 15, 16, 26, 30, 31, 38-41, 59). The other
+// registers (power, clocks, interrupts, calibration) are the firmware's.
+// With PS_RAW_REGISTER_WRITES, all registers.
+static bool daa_write_allowed(uint8_t reg) {
+#if PS_RAW_REGISTER_WRITES
+    (void)reg;
+    return true;
+#else
+    switch (reg) {
+    case SI_DAA1: case 15: case 16: case 26: case 30: case 31:
+    case 38: case 39: case 40: case 41: case 59:
+        return true;
+    default:
+        return false;
+    }
+#endif
+}
+
 bool line_dev_vendor_out(line_dev_t *d, uint8_t req, uint16_t value) {
     switch (req) {
     case LP_REQ_SET_RATE: {
@@ -142,7 +162,7 @@ bool line_dev_vendor_out(line_dev_t *d, uint8_t req, uint16_t value) {
         return lhal_daa_write(SI_DAA1, daa1(d));
     case LP_REQ_DAA_WRITE: {
         uint8_t reg = (uint8_t)(value >> 8), v = (uint8_t)value;
-        if (reg > 127) return false;
+        if (reg > 127 || !daa_write_allowed(reg)) return false;
         if (reg == SI_DAA1) {   // the hook stays the pin's; the monitor follows the bit
             d->monitor = (v & SI_DAA1_ONHM) != 0;
             v = daa1(d);
@@ -153,8 +173,7 @@ bool line_dev_vendor_out(line_dev_t *d, uint8_t req, uint16_t value) {
         line_dev_init(d, d->rate);
         return true;
     case LP_REQ_REBOOT_UF2:
-        lhal_reboot_uf2();
-        return true;
+        return lhal_reboot_uf2();
     default:
         return false;
     }

@@ -181,9 +181,9 @@ Vendor requests (recipient: the interface or the device, wIndex 0)
 | `LP_REQ_HOOK_FLASH` | `18` (`0x12`) | OUT: wValue = ms on hook (1..2000), then off hook again |
 | `LP_REQ_SET_MONITOR` | `19` (`0x13`) | OUT: wValue 1 = hear the line on hook (caller ID), 0 = not |
 | `LP_REQ_DAA_READ` | `32` (`0x20`) | IN: wValue = register (0..127); 1 byte |
-| `LP_REQ_DAA_WRITE` | `33` (`0x21`) | OUT: wValue = register &lt;&lt; 8 \| value |
+| `LP_REQ_DAA_WRITE` | `33` (`0x21`) | OUT: wValue = register &lt;&lt; 8 \| value; registers 5, 15, 16, 26, 30, 31, 38-41, 59 |
 | `LP_REQ_RESET` | `48` (`0x30`) | OUT: the DAA reset and brought up again, on hook |
-| `LP_REQ_REBOOT_UF2` | `49` (`0x31`) | OUT: into the RP2040's UF2 loader |
+| `LP_REQ_REBOOT_UF2` | `49` (`0x31`) | OUT: into the RP2040's UF2 loader; only in the first 60 s after start-up |
 | `LP_REQ_MS_OS_20` | `77` (`0x4D`) | IN, wIndex 7: the Microsoft OS 2.0 descriptor set (Windows) |
 
 State bits (lp_info_t.state, lp_status_t.state, lp_event_t.state)
@@ -284,9 +284,9 @@ Vendor requests (recipient: the interface or the device; wIndex's low byte the i
 | `WP_REQ_SET_INPUT` | `20` (`0x14`) | OUT: wValue = WP_INPUT_*: which ADC channel the host gets |
 | `WP_REQ_SET_LOOPBACK` | `21` (`0x15`) | OUT: wValue = WP_LOOP_* |
 | `WP_REQ_CODEC_READ` | `32` (`0x20`) | IN: wValue = register (1..127), wIndex = page &lt;&lt; 8; 1 byte |
-| `WP_REQ_CODEC_WRITE` | `33` (`0x21`) | OUT: wValue = register &lt;&lt; 8 \| value, wIndex = page &lt;&lt; 8 |
+| `WP_REQ_CODEC_WRITE` | `33` (`0x21`) | OUT: wValue = register &lt;&lt; 8 \| value, wIndex = page &lt;&lt; 8; volumes and gains only |
 | `WP_REQ_RESET` | `48` (`0x30`) | OUT: the codec reset and brought up again (rate and settings kept) |
-| `WP_REQ_REBOOT_UF2` | `49` (`0x31`) | OUT: into the RP2040's UF2 loader |
+| `WP_REQ_REBOOT_UF2` | `49` (`0x31`) | OUT: into the RP2040's UF2 loader; only in the first 60 s after start-up |
 | `WP_REQ_MS_OS_20` | `77` (`0x4D`) | IN, wIndex 7: the Microsoft OS 2.0 descriptor set (Windows) |
 
 ### `WP_CARRIER_*`
