@@ -18,7 +18,7 @@ procedure of the D-channel and HDLC. The stick sends the two B-channels and
 the frames of the D-channel through USB.
 
 All functions above this level are **D-Modem on the host** (`dmodemd`,
-dmodem-android): LAPD, Q.931, the clear channel modes (X.75, V.110, V.120,
+the D-Modem app): LAPD, Q.931, the clear channel modes (X.75, V.110, V.120,
 sync PPP), all analogue modulations on a 3.1 kHz call, and CAPI. D-Modem
 already has these parts for Linux mISDN cards (`dmodemd --misdn`,
 `docs/isdn.md` of D-Modem). This stick brings them to all hosts that
@@ -452,7 +452,7 @@ Then, in the sequence of use:
   is a CAPI controller on all hosts where dmodemd runs. The stick and
   `s0_line.cpp` need nothing for this.
 
-### 9.2 dmodem-android
+### 9.2 The D-Modem app
 
 Through the USB host API of Android and libusb, as the Line stick. Android
 has no ISDN stack. With this stick, a phone can dial ISDN data calls.
