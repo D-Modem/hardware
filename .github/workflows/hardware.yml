@@ -13,6 +13,10 @@ on:
   pull_request:
     paths: ["hardware/**", ".github/workflows/hardware.yml", ".github/actions/apt/**", "!hardware/README.md", "!hardware/enclosure/README.md"]
 
+# The jobs only read the repository.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-24.04
