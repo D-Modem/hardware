@@ -2,6 +2,8 @@
 
 # pico-serial
 
+[![part of D-Modem suite](https://raw.githubusercontent.com/D-Modem/brand/main/badges/d-modem-suite.svg)](https://github.com/D-Modem)
+
 Open RP2040 boards for the D-Modem suite: serial adapters and phone-line
 USB sticks.
 
