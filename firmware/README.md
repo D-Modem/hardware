@@ -27,6 +27,17 @@ ninja -C firmware/build
 # -> firmware/build/pico-serial-hood.uf2
 ```
 
+You can also use `make`. The `Makefile` only calls CMake. Each board has
+its own build directory:
+
+```sh
+make -C firmware                 # firmware/build-hood/pico-serial-hood.uf2
+make -C firmware BOARD=w         # firmware/build-w/pico-serial-w.uf2
+make -C firmware targets         # the CMake targets
+```
+
+The comments at the top of `firmware/Makefile` give all settings.
+
 - **Dependencies:** CMake downloads Pico SDK **2.3.1** and TinyUSB
   **0.21.0** from GitHub. To use local copies, give `-DPICO_SDK_PATH=…` and
   `-DPICO_TINYUSB_PATH=…`.
@@ -201,8 +212,8 @@ board in the script, the pin header also changes.
 ## Tests
 
 ```sh
-make -C firmware/test run                                   # core, baud detector, host links, the sticks; sanitizers on
-firmware/test/emu/run.sh firmware/build/pico-serial-hood.bin   # whole firmware in an emulator
+make -C firmware/test run                                   # (CMake) core, baud detector, host links, the sticks; sanitizers on
+firmware/test/emu/run.sh firmware/build-hood/pico-serial-hood.bin   # whole firmware in an emulator
 ```
 
 - **Host link tests** (`test_link.c`): the owner of the port when USB, BLE
