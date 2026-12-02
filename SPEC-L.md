@@ -166,7 +166,8 @@ The board has the RP2040 core of SPEC.md §4.2 (the chip, W25Q flash,
 polyfuse). It also has these items:
 - Two LEDs: **OH** (off hook) and **RI** (ring signal).
 - The BOOTSEL and RESET buttons (inside the shell. The stick also reboots
-  to its UF2 loader on a vendor request).
+  to its UF2 loader on a vendor request, but only in the first 60 s after
+  it starts).
 - Test pads for SWD, 3.3 V and the serial port.
 
 The RS-232 chips, the DB25 and their GPIOs are not installed: the `line`

@@ -158,6 +158,34 @@ stop a BLE write. Thus, if an app sends more data than the buffer holds
 
 Classic Bluetooth (SPP) sends only data. It has no controls.
 
+## Limits on the USB requests
+
+Some requests change the device itself. The firmware limits them, so that
+a program on the host cannot put the device in an unsafe state.
+
+- **Reboot into the UF2 loader.** `REBOOT_UF2` (Line and WB sticks) and the
+  BOOTSEL request of the reset interface (`picotool reboot -u`, all boards)
+  operate only in the first 60 seconds after the device starts. After that
+  time, the device stalls them. To load new firmware, connect the device
+  again (or push RESET), then send the request in that time. The request
+  that reboots into the application (`picotool reboot` without `-u`) is not
+  limited.
+- **Register writes.** `DAA_WRITE` (Line stick) writes only the registers
+  of the country settings and the gains. `CODEC_WRITE` (WB stick) writes
+  only the volume and gain registers. The firmware controls the other
+  registers. The reads (`DAA_READ`, `CODEC_READ`) are not limited.
+
+To build firmware with the old behaviour (for development on the bench),
+add these CMake options:
+
+- `-DPS_UF2_REBOOT_ANYTIME=ON`: the reboot into the UF2 loader at all times.
+- `-DPS_RAW_REGISTER_WRITES=ON`: `DAA_WRITE` and `CODEC_WRITE` on all
+  registers.
+
+The host must also control who can open the device. On Linux, give the
+device to one group with a udev rule. On Windows 2000 and XP, `dmodem.sys`
+lets only SYSTEM and the Administrators group open it.
+
 ## Line stick (pico-serial Line)
 
 The phone-line stick ([SPEC-L.md](../SPEC-L.md), `-DPS_BOARD=line`) is a
@@ -237,9 +265,9 @@ An unknown request or a bad value causes a stall.
 | `0x12` | HOOK_FLASH | OUT | ms, 1–2000 | on hook for that time, then off hook again (no effect on hook) |
 | `0x13` | SET_MONITOR | OUT | 1 on, 0 off | the on-hook line monitor (ONHM), for caller ID |
 | `0x20` | DAA_READ | IN | register 0–127 | 1 byte: a Si3056/Si3018 register |
-| `0x21` | DAA_WRITE | OUT | `register << 8 \| value` | a register; register 5 keeps OHE set (the pin keeps control of the hook) and its ONHM bit sets the monitor |
+| `0x21` | DAA_WRITE | OUT | `register << 8 \| value` | a register of the allow-list: 5, 15, 16, 26, 30, 31, 38–41 and 59 (the country settings and the gains). Other registers cause a stall. Register 5 keeps OHE set (the pin keeps control of the hook) and its ONHM bit sets the monitor |
 | `0x30` | RESET | OUT | 0 | the DAA is reset and brought up again, on hook (~150 ms) |
-| `0x31` | REBOOT_UF2 | OUT | 0 | into the UF2 loader of the RP2040, 50 ms after the status stage |
+| `0x31` | REBOOT_UF2 | OUT | 0 | into the UF2 loader of the RP2040, 50 ms after the status stage. Only in the first 60 s after start-up, else a stall (see [Limits on the USB requests](#limits-on-the-usb-requests)) |
 | `0x4D` | MS_OS_20 | IN | 0 | (device, `wIndex` 7) the Microsoft OS 2.0 descriptor set, for Windows |
 
 **Pulse dialling** is a function of the host. The host sends `SET_HOOK` 0
@@ -382,9 +410,9 @@ byte 0) or the **device**: `bmRequestType` `0xC1` or `0xC0` IN, `0x41` or
 | `0x14` | SET_INPUT | OUT | 0 hybrid, 1 line | the ADC channel that IN has |
 | `0x15` | SET_LOOPBACK | OUT | 0 off, 1 firmware, 2 codec | see below |
 | `0x20` | CODEC_READ | IN | register 0–127; `wIndex` = page << 8 | 1 byte: a codec register |
-| `0x21` | CODEC_WRITE | OUT | `register << 8 \| value`; `wIndex` = page << 8 | a codec register, 1–127 (the firmware controls the page select) |
+| `0x21` | CODEC_WRITE | OUT | `register << 8 \| value`; `wIndex` = page << 8 | a volume or gain register: page 0 registers 65, 83 and 84, page 1 registers 16, 17, 59 and 60. Other registers cause a stall (the firmware controls the page select, the clocks, the power and the routing) |
 | `0x30` | RESET | OUT | 0 | the codec is reset and brought up again; rate and settings are kept |
-| `0x31` | REBOOT_UF2 | OUT | 0 | into the UF2 loader of the RP2040, 50 ms after the status stage |
+| `0x31` | REBOOT_UF2 | OUT | 0 | into the UF2 loader of the RP2040, 50 ms after the status stage. Only in the first 60 s after start-up, else a stall (see [Limits on the USB requests](#limits-on-the-usb-requests)) |
 | `0x4D` | MS_OS_20 | IN | 0 | (device, `wIndex` 7) the Microsoft OS 2.0 descriptor set, for Windows |
 
 **Loopbacks:**

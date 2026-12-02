@@ -35,9 +35,9 @@ enum {
     WP_REQ_SET_INPUT = 0x14,    // OUT: wValue = WP_INPUT_*: which ADC channel the host gets
     WP_REQ_SET_LOOPBACK = 0x15, // OUT: wValue = WP_LOOP_*
     WP_REQ_CODEC_READ = 0x20,   // IN: wValue = register (1..127), wIndex = page << 8; 1 byte
-    WP_REQ_CODEC_WRITE = 0x21,  // OUT: wValue = register << 8 | value, wIndex = page << 8
+    WP_REQ_CODEC_WRITE = 0x21,  // OUT: wValue = register << 8 | value, wIndex = page << 8; volumes and gains only
     WP_REQ_RESET = 0x30,        // OUT: the codec reset and brought up again (rate and settings kept)
-    WP_REQ_REBOOT_UF2 = 0x31,   // OUT: into the RP2040's UF2 loader
+    WP_REQ_REBOOT_UF2 = 0x31,   // OUT: into the RP2040's UF2 loader; only in the first 60 s after start-up
     WP_REQ_MS_OS_20 = 0x4D,     // IN, wIndex 7: the Microsoft OS 2.0 descriptor set (Windows)
 };
 

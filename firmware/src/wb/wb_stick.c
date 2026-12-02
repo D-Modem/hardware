@@ -35,4 +35,4 @@ uint32_t stick_to_host(int16_t *s, uint32_t max) { return sstream_to_host(&g_aud
 void stick_unmounted(void) { g_wb.carrier = WP_CARRIER_AUTO; }
 
 // wb_hal.h: into the UF2 loader, once this request's status stage has gone.
-void whal_reboot_uf2(void) { usb_stick_reboot_uf2(); }
+bool whal_reboot_uf2(void) { return usb_stick_reboot_uf2(); }

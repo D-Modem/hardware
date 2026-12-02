@@ -138,6 +138,25 @@ int wb_dev_vendor_in(wb_dev_t *d, uint8_t req, uint16_t value, uint16_t index, u
     }
 }
 
+// Whether CODEC_WRITE may write the register reg of page page: only the
+// volumes and gains (page 0: the DAC volume 65, the ADC volumes 83 and 84;
+// page 1: the HPL and HPR gains 16 and 17, the MicPGA volumes 59 and 60).
+// The other registers (clocks, power, routing, the interface) are the
+// firmware's. With PS_RAW_REGISTER_WRITES, all registers.
+static bool codec_write_allowed(uint8_t page, uint8_t reg) {
+#if PS_RAW_REGISTER_WRITES
+    (void)page;
+    (void)reg;
+    return true;
+#else
+    if (page == 0)
+        return reg == AIC0_DAC_VOL_L || reg == AIC0_ADC_VOL_L || reg == AIC0_ADC_VOL_R;
+    if (page == 1)
+        return reg == AIC1_HPL_GAIN || reg == AIC1_HPR_GAIN || reg == AIC1_LPGA_VOL || reg == AIC1_RPGA_VOL;
+    return false;
+#endif
+}
+
 bool wb_dev_vendor_out(wb_dev_t *d, uint8_t req, uint16_t value, uint16_t index) {
     switch (req) {
     case WP_REQ_SET_RATE: {
@@ -173,15 +192,16 @@ bool wb_dev_vendor_out(wb_dev_t *d, uint8_t req, uint16_t value, uint16_t index)
         return d->result == WB_CODEC_NO_ANSWER || wb_codec_loop(value == WP_LOOP_CODEC);
     case WP_REQ_CODEC_WRITE: {
         uint8_t reg = (uint8_t)(value >> 8);
+        uint8_t page = (uint8_t)(index >> 8);
         if (reg == AIC_PAGE || reg > 127) return false;   // the page is the firmware's to select
-        return wb_codec_write((uint8_t)(index >> 8), reg, (uint8_t)value);
+        if (!codec_write_allowed(page, reg)) return false;
+        return wb_codec_write(page, reg, (uint8_t)value);
     }
     case WP_REQ_RESET:
         wb_dev_start(d);
         return true;
     case WP_REQ_REBOOT_UF2:
-        whal_reboot_uf2();
-        return true;
+        return whal_reboot_uf2();
     default:
         return false;
     }

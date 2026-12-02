@@ -34,5 +34,7 @@ bool lhal_streaming(void);
 void lhal_counters(uint16_t *underruns, uint16_t *overruns, uint32_t *in, uint32_t *out);
 // The status LEDs: off hook, ringing.
 void lhal_leds(bool off_hook, bool ringing);
-// Into the UF2 loader (doesn't return on the board).
-void lhal_reboot_uf2(void);
+// Into the UF2 loader (doesn't return on the board). Returns false, and does
+// nothing, when the board refuses it now (the time limit after start-up:
+// rp2040/usb_reset_guard.h); the request then stalls.
+bool lhal_reboot_uf2(void);
