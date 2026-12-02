@@ -29,8 +29,8 @@ KiCad 9. At this time, nothing has run on a real board.
 ## Quick start
 
 ```sh
-cmake -S firmware -B firmware/build -G Ninja   # -DPS_BOARD=hood, w, line, wb or pico
-ninja -C firmware/build                        # -> firmware/build/pico-serial-hood.uf2
+make -C firmware                # -> firmware/build-hood/pico-serial-hood.uf2 (BOARD=hood, w, line, wb or pico)
+make -C firmware/test run       # the host tests
 ```
 
 The script `hardware/netlist/build_netlist.py` makes the board files.

@@ -43,36 +43,31 @@ jobs:
 
       - name: Build (hood board)
         run: |
-          cmake -S firmware -B firmware/build-hood -G Ninja -DPS_BOARD=hood
-          ninja -C firmware/build-hood
+          make -C firmware BOARD=hood
 
       - name: Build (W board, Bluetooth)
         run: |
-          cmake -S firmware -B firmware/build-w -G Ninja -DPS_BOARD=w \
-                -DPICO_SDK_PATH=$PWD/firmware/build-hood/_deps/pico_sdk-src \
-                -DPICO_TINYUSB_PATH=$PWD/firmware/build-hood/_deps/tinyusb-src
-          ninja -C firmware/build-w
+          make -C firmware BOARD=w \
+               PICO_SDK_PATH=build-hood/_deps/pico_sdk-src \
+               PICO_TINYUSB_PATH=build-hood/_deps/tinyusb-src
 
       - name: Build (Pico bench rig)
         run: |
-          cmake -S firmware -B firmware/build-pico -G Ninja -DPS_BOARD=pico \
-                -DPICO_SDK_PATH=$PWD/firmware/build-hood/_deps/pico_sdk-src \
-                -DPICO_TINYUSB_PATH=$PWD/firmware/build-hood/_deps/tinyusb-src
-          ninja -C firmware/build-pico
+          make -C firmware BOARD=pico \
+               PICO_SDK_PATH=build-hood/_deps/pico_sdk-src \
+               PICO_TINYUSB_PATH=build-hood/_deps/tinyusb-src
 
       - name: Build (phone-line stick)
         run: |
-          cmake -S firmware -B firmware/build-line -G Ninja -DPS_BOARD=line \
-                -DPICO_SDK_PATH=$PWD/firmware/build-hood/_deps/pico_sdk-src \
-                -DPICO_TINYUSB_PATH=$PWD/firmware/build-hood/_deps/tinyusb-src
-          ninja -C firmware/build-line
+          make -C firmware BOARD=line \
+               PICO_SDK_PATH=build-hood/_deps/pico_sdk-src \
+               PICO_TINYUSB_PATH=build-hood/_deps/tinyusb-src
 
       - name: Build (wideband stick)
         run: |
-          cmake -S firmware -B firmware/build-wb -G Ninja -DPS_BOARD=wb \
-                -DPICO_SDK_PATH=$PWD/firmware/build-hood/_deps/pico_sdk-src \
-                -DPICO_TINYUSB_PATH=$PWD/firmware/build-hood/_deps/tinyusb-src
-          ninja -C firmware/build-wb
+          make -C firmware BOARD=wb \
+               PICO_SDK_PATH=build-hood/_deps/pico_sdk-src \
+               PICO_TINYUSB_PATH=build-hood/_deps/tinyusb-src
 
       - uses: actions/setup-node@v6
         with:
