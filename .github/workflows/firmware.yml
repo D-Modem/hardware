@@ -71,7 +71,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Emulator test (rp2040js)
         run: firmware/test/emu/run.sh firmware/build-hood/pico-serial-hood.bin
