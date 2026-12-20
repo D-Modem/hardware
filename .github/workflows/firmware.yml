@@ -4,9 +4,9 @@ name: firmware
 
 on:
   push:
-    paths: ["firmware/**", "hardware/netlist/**", ".github/workflows/firmware.yml", ".github/actions/apt/**", "!firmware/**/*.md"]
+    paths: ["firmware/**", "hardware/netlist/**", ".github/workflows/firmware.yml", "!firmware/**/*.md"]
   pull_request:
-    paths: ["firmware/**", "hardware/netlist/**", ".github/workflows/firmware.yml", ".github/actions/apt/**", "!firmware/**/*.md"]
+    paths: ["firmware/**", "hardware/netlist/**", ".github/workflows/firmware.yml", "!firmware/**/*.md"]
 
 # The jobs only read the repository.
 permissions:
@@ -16,11 +16,11 @@ jobs:
   build-and-test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      # (apt's downloads cached: .github/actions/apt)
+      # (apt's downloads cached: the apt action of D-Modem/.github)
       - name: Tools
-        uses: ./.github/actions/apt
+        uses: D-Modem/.github/actions/apt@main
         with:
           packages: >-
             gcc-arm-none-eabi libnewlib-arm-none-eabi
@@ -69,7 +69,7 @@ jobs:
                PICO_SDK_PATH=build-hood/_deps/pico_sdk-src \
                PICO_TINYUSB_PATH=build-hood/_deps/tinyusb-src
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
