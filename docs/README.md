@@ -27,4 +27,4 @@
 
 ## Style
 
-- [Documentation style](STYLE.md): the rules for ASD-STE100 Simplified Technical English
+- [Documentation style](STYLE.md): the rules for Simplified Technical English
