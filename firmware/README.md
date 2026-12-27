@@ -140,7 +140,7 @@ of the host. A rate fits if these conditions are true:
 - A maximum of 1 in 8 characters has a framing or parity error.
 
 From the rates that fit, the core selects the slowest rate whose changes
-are approximately as near to bit boundaries as those of the best rate.
+are about as near to bit boundaries as those of the best rate.
 This prevents a rate that is too fast but decodes by chance. It also
 prevents a slower rate that fits characters with no 1-bit run. The core
 decides when 2 characters decode at that rate. The core counts the

@@ -531,7 +531,7 @@ The hood is the MH Connectors **MHDPPK25-K** (LCSC C22372846):
 >   pads). Below that, the In1 GND plane shields it.
 
 - **4 layers, 1.6 mm** (GND / power on the inner layers). The board is about
-  36 × 29 mm, with two 28-pin transceivers, a QFN-56 and approximately 50
+  36 × 29 mm, with two 28-pin transceivers, a QFN-56 and about 50
   passives on the two sides. Two layers can possibly be sufficient. But
   four layers make the RP2040 decoupling and the USB routing much easier.
 - Recommended placement:
